@@ -270,14 +270,14 @@ raw=id=>D.nm[id]||(id>79?'にじいろ ':id>39?'キング ':'')+NM[id%40],name=i
 egg=(n,at='')=>{const u='e'+uid++,B='M50 6C74 6 88 42 88 66C88 88 72 98 50 98S12 88 12 66C12 42 26 6 50 6Z';return`<svg viewBox="0 0 100 104" ${at} aria-hidden="true"><ellipse cx="54" cy="98" rx="38" ry="5" opacity=".2"/><clipPath id="${u}"><path d="${B}"/></clipPath><path d="${B}" fill="#fffaf0"/><g clip-path="url(#${u})"><path d="M8 52q10.500-12 21 0t21 0 21 0 21 0V70q-10.500 12-21 0t-21 0-21 0-21 0Z" fill="#ff7a59"/><circle cx="34" cy="30" r="6" fill="#27aebd"/><circle cx="62" cy="28" r="7" fill="#ffc93c"/><circle cx="32" cy="86" r="7" fill="#ffc93c"/><circle cx="66" cy="86" r="6" fill="#27aebd"/><path d="M100 10V104H20Q82 96 74 10Z" fill="#a06a20" opacity=".2"/>${n>0?'<path d="M50 4L44 18L54 24L46 36" stroke="#5b3a1a" stroke-width="3" fill="none"/>':''}${n>1?'<path d="M88 50L74 46L68 56L56 50L52 60" stroke="#5b3a1a" stroke-width="3" fill="none"/>':''}${n>2?'<path d="M10 62L22 58L30 68L40 60L50 74L58 66" stroke="#5b3a1a" stroke-width="3" fill="none"/>':''}</g></svg>`};
 
 /* ---------- きろく ---------- */
-const LS='tamagojima1',mon=new Date().getMonth()+1,blank=()=>({v:1,ep:0,u:0,name:'',term:0,len:6,mute:false,stars:0,days:{},stat:{},rev:{},wear:{},nm:{},pal:null,buy:{},luv:{},les:{},med:{}});
+const LS='tamagojima1',mon=new Date().getMonth()+1,blank=()=>({v:1,ep:0,u:0,name:'',term:0,len:6,mute:false,bgm:1,stars:0,days:{},stat:{},rev:{},wear:{},nm:{},pal:null,buy:{},luv:{},les:{},med:{}});
 let D=blank(),db=null,ref=null,cloud='',busy=false,again=false;
 /* よみこんだ きろくは しんじない。しっている こうもくだけを、かたと はんいを たしかめて うつす。
    きろくの こうもくを ふやす ときは、blank() と clean() の りょうほうに たす */
 const OLD=LS+'_old',obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{},int=(x,lo,hi,d=0)=>Number.isFinite(x)?Math.min(hi,Math.max(lo,Math.floor(x))):d,
 isDay=k=>typeof k==='string'&&/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(k),isPal=x=>Number.isInteger(x)&&x>=0&&x<120,MAX=1e6,
 clean=x=>{x=obj(x);const r=blank(),palK=k=>/^(\d|[1-9]\d|1[01]\d)$/.test(k),unit=k=>S.some(s=>s.id===k),each=(o,f)=>{for(const[k,v]of Object.entries(obj(o)))f(k,v)};
-r.ep=int(x.ep,0,9e15);r.u=int(x.u,0,9e15);r.name=typeof x.name==='string'?x.name.slice(0,10):'';r.term=[1,2,3].includes(x.term)?x.term:0;r.len=[4,6,8,10].includes(x.len)?x.len:6;r.mute=x.mute===true;r.stars=int(x.stars,0,MAX);r.pal=isPal(x.pal)?x.pal:null;
+r.ep=int(x.ep,0,9e15);r.u=int(x.u,0,9e15);r.name=typeof x.name==='string'?x.name.slice(0,10):'';r.term=[1,2,3].includes(x.term)?x.term:0;r.len=[4,6,8,10].includes(x.len)?x.len:6;r.mute=x.mute===true;r.bgm=x.bgm===0?0:1;r.stars=int(x.stars,0,MAX);r.pal=isPal(x.pal)?x.pal:null;
 each(x.days,(k,v)=>{if(!isDay(k))return;v=obj(v);const d=r.days[k]={m:[0,1,2].map(i=>Array.isArray(v.m)&&v.m[i]?1:0),f:isPal(v.f)?v.f:null};for(const c of['n','ok'])if(Number.isFinite(v[c]))d[c]=int(v[c],0,MAX);if(v.w!=null){d.w={};each(v.w,(u,m)=>{if(unit(u)&&Number.isFinite(m))d.w[u]=int(m,0,MAX)})}});
 each(x.stat,(k,v)=>{if(!unit(k)||!Array.isArray(v))return;const n=int(v[1],0,MAX);if(n)r.stat[k]=[int(v[0],0,n),n]});
 each(x.rev,(k,v)=>{v=obj(v);if(/^[a-z0-9]+_[a-z0-9]+$/.test(k)&&unit(v.s)&&Number.isInteger(v.sd)&&v.sd>=0&&v.sd<2**31&&[1,2,3].includes(v.tm)&&[0,1,2,3].includes(v.b)&&isDay(v.d)){const e=r.rev[k]={s:v.s,sd:v.sd,tm:v.tm,b:v.b,d:v.d,t:int(v.t,0,9e15)};if(v.g===1)e.g=1;if([0,1,2].includes(v.c))e.c=v.c}});
@@ -331,6 +331,14 @@ const beep=(...f)=>{if(D.mute)return;try{ac??=new AudioContext();ac.resume();f.f
 speak=t=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.rate=.85;const v=speechSynthesis.getVoices().find(v=>/^ja/.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch{}},
 spk='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l6 5V4L7 9z"/><path d="M16 8.500q3 3.500 0 7M18.500 5.500q6 6.500 0 13" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
 
+/* BGM は しまの がめん だけ。もんだいの よみあげと かさねない。
+   iPhone は volume を かえられない ので、おんりょうは bgm.mp3 の ほうを ちいさく して ある */
+let bg=null,bgl=false;
+const tune=()=>{if(D.mute||!D.bgm||run||document.hidden||$('home').hidden){bg?.pause();return}
+if(bg){if(bg.paused)bg.play().catch(()=>{});return}
+if(bgl)return;bgl=true;fetch('bgm.mp3').then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{bg=new Audio(URL.createObjectURL(b));bg.loop=true;tune()}).catch(()=>{bgl=false})};
+document.addEventListener('click',()=>tune());document.addEventListener('visibilitychange',()=>tune());addEventListener('pagehide',()=>bg?.pause());
+
 /* ---------- しまの がめん ---------- */
 const GR=[[10,'おはな'],[30,'やしの き'],[60,'おうち'],[100,'ヨット'],[150,'にじ'],[220,'ふうせん'],[320,'とうだい'],[500,'くじら'],[750,'ひこうき'],[1000,'とおくの おしろ'],[1400,'いるか'],[1900,'ロケット'],[2500,'はなび']],
 flower=(x,y,c)=>`<g transform="translate(${x} ${y})"><path d="M0 0V16" stroke="#2f7d32" stroke-width="3"/><g fill="${c}"><circle cx="-5" r="5"/><circle cx="5" r="5"/><circle cy="-5" r="5"/><circle cy="5" r="5"/></g><circle r="4" fill="#fff3b0"/></g>`;
@@ -362,7 +370,7 @@ ${drops()}
 ${fs.map((f,i)=>`<g class="tap" data-f="${f}" tabindex="0" role="button" aria-label="${name(f)}">${friend(f,`x="${pos[i][0]-5}" y="${pos[i][1]-42}" width="76" height="76"`)}</g>`).join('')}`};
 const hello=()=>{const d=day(),n=d.m.filter(Boolean).length,h=new Date().getHours(),who=D.name?D.name+'さん、':'';
 return who+(d.f!=null?'きょうは できたよ! つぎの たまごは また あした。':n===3?'うまれそう! たまごを タッチ!':n?`あと ${3-n}つで たまごが かえるよ。`:h<11?'おはよう! たまごを かえそう。':h<17?'こんにちは! たまごを かえそう。':'こんばんは! たまごを かえそう。')};
-const home=()=>{run=null;try{speechSynthesis.cancel()}catch{}$('play').hidden=true;$('home').hidden=false;const d=day(),now=new Date(),own=owned(),got=new Set(own);
+const home=()=>{run=null;try{speechSynthesis.cancel()}catch{}$('play').hidden=true;$('home').hidden=false;tune();const d=day(),now=new Date(),own=owned(),got=new Set(own);
 $('stars').textContent=wallet();$('mute').textContent=D.mute?'おと なし':'おと あり';$('mute').setAttribute('aria-pressed',!D.mute);island();$('say').textContent=hello();
 $('mis').innerHTML=[['+','さんすう',esc(D.len)+'もん'],['あ','こくご',esc(D.len)+'もん'],['?','おたのしみ','ゲームを 1かい']].map((m,i)=>`<button id="m${i}" data-m="${i}" class="${d.m[i]?'done':''}"><i aria-hidden="true">${d.m[i]?'◎':m[0]}</i><span><b>${m[1]}</b><small>${d.m[i]?'できた! もういちども いいよ':m[2]}</small></span></button>`).join('');
 const al=live(),du=al.filter(([,v])=>v.d<=key()).length,fl=Object.entries(D.rev).filter(([,v])=>v.b===3).sort((a,b)=>b[1].t-a[1].t),nd=al.map(([,v])=>v.d).sort()[0];
@@ -389,7 +397,7 @@ const gen=(s,seen)=>{let q,n=0;do q=make(s,Math.floor(Math.random()*2**31),term(
 const weigh=s=>{const[r,t]=D.stat[s.id]||[0,0];return(s.t===term()?3:1)*(t<4?1.500:1+2*(1-r/t))};
 const daily=(sub,n)=>{const p=S.filter(s=>s.s===sub&&s.t<=term()&&!/trace/.test(s.id)),seen=new Set(),o=due(sub,Math.floor(n/3));let last='';o.forEach(q=>seen.add(q.ask+q.big+q.a));
 for(let i=o.length;i<n;i++){if(sub==='k'&&i===n-1){const w=pick(term()>1?['trace','trace','trace','dtrace','ktrace','kdtrace']:['trace','trace','dtrace']);o.push(gen(S.find(s=>s.id===w),seen));break}const c=p.filter(s=>s.id!==last);let r=Math.random()*c.reduce((a,s)=>a+weigh(s),0),s=c[0];for(s of c)if((r-=weigh(s))<0)break;last=s.id;o.push(gen(s,seen))}return o};
-const open=()=>{$('home').hidden=true;$('play').hidden=false;scrollTo(0,0)};
+const open=()=>{$('home').hidden=true;$('play').hidden=false;tune();scrollTo(0,0)};
 const start=(l,m,x={})=>{run={k:'q',l,m,i:0,ok:0,n:l.length,star:0,...x};open();ask()};
 const KT=[['m1','さんすう 1','かぞえる けいさん とけい',s=>s.s==='m'&&s.t===1],['m2','さんすう 2','くりあがり くりさがり',s=>s.s==='m'&&s.t===2],['m3','さんすう 3','100までの かず',s=>s.s==='m'&&s.t===3],['k1','こくご 1','ひらがな は・を・へ',s=>s.s==='k'&&s.t===1&&!/trace/.test(s.id)],['k2','こくご 2','カタカナ ことば ぶん',s=>['kana','opp','spell','read'].includes(s.id)],['k3','かんじ はかせ','よむ えらぶ',s=>['kyomi','kkaku'].includes(s.id)],['k4','ことば はかせ','ながい ぶん かぞえかた',s=>s.s==='k'&&s.t===3]],
 exam=id=>{const p=S.filter(KT.find(k=>k[0]===id)[3]),z=new Set(),o=mix(p);start(Array.from({length:10},(_,i)=>gen(o[i%o.length],z)),null,{test:id})};
@@ -547,6 +555,7 @@ const parent=(bm='')=>{const seg=(k,o)=>`<div class="seg">${o.map(([v,t])=>`<but
 dl.innerHTML=`<h2>おうちの人へ</h2>${lost?'<div class="rep"><b>読み込めない記録がありました。</b>読めた分だけで続けています。元の記録は、このブラウザの中に控えを残しています。</div>':''}${report()}<h3><label for="nm">お子さんの呼び名(ひらがな推奨)</label></h3><input type="text" id="nm" maxlength="10" autocomplete="off">
 <h3>出題範囲</h3>${seg('term',[[0,'時期に合わせる'],[1,'1学期'],[2,'2学期まで'],[3,'3学期まで']])}<p style="font-size:14px;margin-top:6px">いまは${esc(term())}学期の内容まで出題します。学校の進み方に合わせて変えてください。「すきな れんしゅう」では全範囲を選べます。</p>
 <h3>ミッションの問題数</h3>${seg('len',[[4,'4問'],[6,'6問'],[8,'8問'],[10,'10問']])}
+<h3>島の画面のBGM</h3>${seg('bgm',[[1,'流す'],[0,'流さない']])}<p style="font-size:14px;margin-top:6px">問題を解いている間は流れません。島の画面の「おと」を「なし」にすると、効果音などと一緒にBGMも止まります。</p>
 <h3>はじめの1回で正解した割合</h3>${rows.length?rows.map(s=>{const[r,t]=D.stat[s.id],p=Math.round(r/t*100);return`<div class="st"><span>${s.n}</span><div class="bar"><i style="width:${p}%"></i></div><span>${p}%(${esc(t)}問)</span></div>`}).join(''):'<p>問題を解くと、ここに単元ごとの記録が出ます。</p>'}
 <p style="font-size:14px;margin-top:10px">正解率の低い単元ほど、毎日のミッションに出やすくなります。文字を書く問題では、1画ごとに順番・向き・大まかな形を見ています。とめ・はね・はらいは判定しません。休んだ日があっても、集めたものは減りません。</p>
 <h3>苦手な問題(復習中${wk.length}問・習得${Object.values(D.rev).filter(v=>v.b===3).length}問)</h3><p style="font-size:14px;margin-bottom:8px">まちがえた問題は、その日・翌日・3日後の順にもう一度出ます。別々の日に3回、1回目で正解すると習得です。途中でまちがえると最初に戻ります。習得した問題も、7日後と30日後に確かめとして1問ずつ混ざります。そこでまちがえたときは、つぼみに戻ります。</p>${wk.map(([,v])=>{const s=S.find(x=>x.id===v.s),q=make(s,v.sd,v.tm,v.g||0);return`<div class="wk"><b>${s.n}</b> ${q.k==='w'?'':q.ask} ${plain(q.big||'')}<br>答え:${q.a}/正解${v.b}回/次は${v.d<=key()?'今日':+v.d.slice(5,7)+'月'+ +v.d.slice(8)+'日'}</div>`}).join('')}
